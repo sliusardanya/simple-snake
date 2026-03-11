@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # Build for MIPS (big endian)
+  build-mips:
+    image: dockcross/linux-mips:latest
+    volumes:
+      - ./:/work
+    working_dir: /work
+    command: bash -c "gcc -Wall -Wextra -O2 -std=c99 -static -o build/snake-mips snake.c"
+
+  # Build for MIPSEL (little endian)
+  build-mipsel:
+    image: dockcross/linux-mipsel:latest
+    volumes:
+      - ./:/work
+    working_dir: /work
+    command: bash -c "gcc -Wall -Wextra -O2 -std=c99 -static -o build/snake-mipsel snake.c"
+
+  # Build for ARMv7 (32-bit)
+  build-armv7:
+    image: dockcross/linux-armv7:latest
+    volumes:
+      - ./:/work
+    working_dir: /work
+    command: bash -c "gcc -Wall -Wextra -O2 -std=c99 -static -o build/snake-armv7 snake.c"
+
+  # Build for ARMv7l with musl
+  build-armv7l:
+    image: dockcross/linux-armv7l-musl:latest
+    volumes:
+      - ./:/work
+    working_dir: /work
+    command: bash -c "gcc -Wall -Wextra -O2 -std=c99 -static -o build/snake-armv7l snake.c"
+
+  # Build for ARM64/ARMv8 (64-bit)
+  build-arm64:
+    image: dockcross/linux-arm64:latest
+    volumes:
+      - ./:/work
+    working_dir: /work
+    command: bash -c "gcc -Wall -Wextra -O2 -std=c99 -static -o build/snake-arm64 snake.c"
+
+  # Build for x86_64
+  build-x86_64:
+    image: amd64/alpine:latest
+    volumes:
+      - ./:/work
+    working_dir: /work
+    command: sh -c "apk add --no-cache gcc musl-dev && gcc -Wall -Wextra -O2 -std=c99 -static -o build/snake-x86_64 snake.c"
+
+  # Build for i386/x86 32-bit
+  build-i386:
+    image: i386/alpine:latest
+    volumes:
+      - ./:/work
+    working_dir: /work
+    command: sh -c "apk add --no-cache gcc musl-dev && gcc -Wall -Wextra -O2 -std=c99 -static -o build/snake-i386 snake.c"

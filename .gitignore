@@ -1,0 +1,26 @@
+# Compiled binaries
+snake
+snake-*
+*.o
+*.out
+*.exe
+
+# Build directory
+build/
+
+# Build artifacts
+*.a
+*.so
+*.dylib
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+.claude

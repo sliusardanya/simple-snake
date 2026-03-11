@@ -1,0 +1,48 @@
+# Multi-stage Dockerfile for cross-compilation
+# Usage: docker build --target <arch> -t snake-<arch> -f Dockerfile.cross .
+
+# Base image with common build tools
+FROM alpine:latest as base
+RUN apk add --no-cache gcc musl-dev make
+
+# MIPS (big endian)
+FROM multiarch/crossbuild:latest as mips
+WORKDIR /build
+COPY snake.c .
+RUN apt-get update && apt-get install -y gcc-mips-linux-gnu
+RUN mips-linux-gnu-gcc -Wall -Wextra -O2 -std=c99 -static -o snake-mips snake.c
+
+# MIPSEL (little endian)
+FROM multiarch/crossbuild:latest as mipsel
+WORKDIR /build
+COPY snake.c .
+RUN apt-get update && apt-get install -y gcc-mipsel-linux-gnu
+RUN mipsel-linux-gnu-gcc -Wall -Wextra -O2 -std=c99 -static -o snake-mipsel snake.c
+
+# ARMv7 (32-bit)
+FROM multiarch/crossbuild:latest as armv7
+WORKDIR /build
+COPY snake.c .
+RUN apt-get update && apt-get install -y gcc-arm-linux-gnueabihf
+RUN arm-linux-gnueabihf-gcc -Wall -Wextra -O2 -std=c99 -static -march=armv7-a -o snake-armv7 snake.c
+
+# ARMv8/ARM64 (64-bit)
+FROM multiarch/crossbuild:latest as armv8
+WORKDIR /build
+COPY snake.c .
+RUN apt-get update && apt-get install -y gcc-aarch64-linux-gnu
+RUN aarch64-linux-gnu-gcc -Wall -Wextra -O2 -std=c99 -static -o snake-armv8 snake.c
+
+# x86_64 with musl (fully static)
+FROM alpine:latest as x86_64
+WORKDIR /build
+COPY snake.c .
+RUN apk add --no-cache gcc musl-dev make
+RUN gcc -Wall -Wextra -O2 -std=c99 -static -o snake-x86_64 snake.c
+
+# i386/x86 32-bit
+FROM i386/alpine:latest as i386
+WORKDIR /build
+COPY snake.c .
+RUN apk add --no-cache gcc musl-dev make
+RUN gcc -Wall -Wextra -O2 -std=c99 -static -o snake-i386 snake.c
